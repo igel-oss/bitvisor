@@ -69,6 +69,8 @@ entry:
 	str	x10, [x9], #8
 	mrs	x10, VBAR_EL2
 	str	x10, [x9], #8
+	mrs	x10, HCR_EL2
+	str	x10, [x9], #8
 	/* Construct partial SPSR_EL2 for ERET later */
 	mov	x10, xzr
 	mrs	x11, NZCV

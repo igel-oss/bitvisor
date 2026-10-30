@@ -43,6 +43,7 @@ struct uefi_entry_ctx {
 	u64 tpidr_el2;
 	u64 ttbr0_el2;
 	u64 vbar_el2;
+	u64 hcr_el2;
 	u64 spsr_el2;
 };
 

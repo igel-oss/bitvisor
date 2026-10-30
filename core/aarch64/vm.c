@@ -131,16 +131,20 @@ vm_start (void)
 		SCTLR_nTWI | SCTLR_nTWE | SCTLR_EIS | SCTLR_SPAN;
 	msr (SCTLR_EL12, val);
 	orig_tcr = _uefi_entry_ctx.tcr_el2;
-	val = orig_tcr & 0xFFFF; /* First 16 bits are the same */
-	val |= ((orig_tcr >> 16) & 0x7) << 32; /* PS -> IPS */
-	val |= ((orig_tcr >> 20) & 0x1) << 37; /* TBI -> TBI0 */
-	val |= ((orig_tcr >> 21) & 0x1) << 39; /* HA */
-	val |= ((orig_tcr >> 22) & 0x1) << 40; /* HB */
-	val |= ((orig_tcr >> 24) & 0x1) << 41; /* HPD */
-	val |= ((orig_tcr >> 25) & 0xF) << 43; /* HWU */
-	val |= ((orig_tcr >> 29) & 0x1) << 51; /* TBID */
-	val |= ((orig_tcr >> 30) & 0x1) << 57; /* TCMA */
-	val |= ((orig_tcr >> 32) & 0x1) << 59; /* DS */
+	if (_uefi_entry_ctx.hcr_el2 & HCR_E2H) {
+		val = orig_tcr;
+	} else {
+		val = orig_tcr & 0xFFFF; /* First 16 bits are the same */
+		val |= ((orig_tcr >> 16) & 0x7) << 32; /* PS -> IPS */
+		val |= ((orig_tcr >> 20) & 0x1) << 37; /* TBI -> TBI0 */
+		val |= ((orig_tcr >> 21) & 0x1) << 39; /* HA */
+		val |= ((orig_tcr >> 22) & 0x1) << 40; /* HB */
+		val |= ((orig_tcr >> 24) & 0x1) << 41; /* HPD */
+		val |= ((orig_tcr >> 25) & 0xF) << 43; /* HWU */
+		val |= ((orig_tcr >> 29) & 0x1) << 51; /* TBID */
+		val |= ((orig_tcr >> 30) & 0x1) << 57; /* TCMA */
+		val |= ((orig_tcr >> 32) & 0x1) << 59; /* DS */
+	}
 	msr (TCR_EL12, val);
 	msr (TPIDR_EL1, _uefi_entry_ctx.tpidr_el2);
 	msr (TTBR0_EL12, _uefi_entry_ctx.ttbr0_el2);
