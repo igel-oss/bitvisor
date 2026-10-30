@@ -307,7 +307,7 @@ efi_main (EFI_HANDLE image, EFI_SYSTEM_TABLE *systab)
 	readsize = 0x10000;
 
 	status = systab->BootServices->AllocatePages (AllocateMaxAddress,
-						      EfiLoaderData, 0x10,
+						      EfiLoaderCode, 0x10,
 						      &paddr);
 	if (EFI_ERROR (status)) {
 		print (systab, L"AllocatePages ", status);

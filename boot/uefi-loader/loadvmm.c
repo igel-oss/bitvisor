@@ -205,7 +205,7 @@ efi_main (EFI_HANDLE image, EFI_SYSTEM_TABLE *systab)
 	}
 	npages = ENTRY_BOOTSTRAP_CODE_SIZE / 4096;
 	status = systab->BootServices->AllocatePages (AllocateMaxAddress,
-						      EfiLoaderData, npages,
+						      EfiLoaderCode, npages,
 						      &paddr);
 	if (EFI_ERROR (status)) {
 		print (systab, L"AllocatePages ", status);
