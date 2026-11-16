@@ -146,7 +146,6 @@ struct x540_hook_context {
 	struct dres_reg *r;
 
 	int mapsize;
-	void *mappedaddr;
 	phys_t baseaddr;
 };
 
@@ -261,24 +260,27 @@ enum {
 };
 
 /******** MMIO read/write/check functions ********/
+
 static inline u32
 x540_read32 (struct x540 *x540, u32 offset)
 {
-	return *(u32 *)(x540->context->mappedaddr + offset);
+	u32 value;
+
+	dres_reg_read32 (x540->context->r, offset, &value);
+	return value;
 }
 
 static inline void
 x540_write32 (struct x540 *x540, u32 offset, u32 value)
 {
-	*(u32 *)(x540->context->mappedaddr + offset) = value;
+	dres_reg_write32 (x540->context->r, offset, value);
 }
 
 static inline int
 x540_check32 (struct x540 *x540, u32 offset, u32 value)
 {
 	/* check if the bits in value is set */
-	return ((*(u32 *)(x540->context->mappedaddr + offset) & value) ==
-		value);
+	return (x540_read32 (x540, offset) & value) == value;
 }
 
 #if 0
@@ -938,7 +940,7 @@ x540_reghook (struct x540_hook_context *context, struct pci_bar_info *bar)
 	context->r = dres_reg_alloc (bar->base, bar->len, type,
 				     pci_dres_reg_translate,
 				     context->x540->pci, 0);
-	if (context->r)
+	if (!context->r)
 		panic ("dres_reg_alloc failed");
 	err = dres_reg_register_handler (context->r, handler, context);
 	if (err != DRES_ERR_NONE)
